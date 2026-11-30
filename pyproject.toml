@@ -24,6 +24,9 @@ analysis = [
     "scipy>=1.9",
     "matplotlib>=3.5",
 ]
+attention = [
+    "torch>=2.1",
+]
 
 [project.scripts]
 sniff-sync = "sniff_sync.__main__:main"
@@ -31,3 +34,6 @@ sniff-sync-check = "sniff_sync.check:main"
 
 [tool.setuptools.packages.find]
 include = ["sniff_sync*"]
+
+[tool.setuptools.package-data]
+"sniff_sync.attention" = ["*.pt", "*.json"]

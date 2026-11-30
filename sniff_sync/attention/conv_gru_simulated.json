@@ -1,0 +1,43 @@
+{
+  "trained_on": "simulated",
+  "caveat": "Trained on simulated data from the 2018 coupled-oscillator model. In that simulator, attention also scales phase noise, so performance on a real recording is unknown until the model is retrained on labelled data.",
+  "sample_rate_hz": 10.0,
+  "window_seconds": 30.0,
+  "normalisation": "per-channel population standard deviation of the training windows; the mean is not subtracted",
+  "n_train_sessions": 80,
+  "pool_seed": 20261130,
+  "model_seed": 0,
+  "duration_seconds": 480.0,
+  "best_epoch": 27,
+  "best_val_mean_session_r": 0.7714233527600888,
+  "training_grid": "one window per second, the first 14 windows dropped, matching the published run",
+  "channel_std_note": "Recomputed from 80 coupled training sessions because the original file stored only the state dictionary.",
+  "channel_std": [
+    0.18844140191079833,
+    0.19626376503721674,
+    2.11714302385976,
+    1.6389826892352497,
+    0.7004563385189573,
+    0.7104026459386064,
+    0.7017339000132835,
+    0.7013563919035803,
+    0.7136952468395267,
+    0.691136610659167,
+    0.7124389821685411,
+    0.7128107564897955
+  ],
+  "channel_names": [
+    "breathing",
+    "pupil",
+    "delta",
+    "alpha",
+    "sine of breathing phase",
+    "sine of pupil phase",
+    "sine of delta phase",
+    "sine of alpha phase",
+    "cosine of breathing phase",
+    "cosine of pupil phase",
+    "cosine of delta phase",
+    "cosine of alpha phase"
+  ]
+}

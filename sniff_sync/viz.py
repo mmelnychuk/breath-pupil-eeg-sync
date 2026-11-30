@@ -10,6 +10,7 @@ Times on the pupil and EEG panels are Unix seconds. Trigger markers are
 drawn on the polar plot and as vertical lines on the time panels.
 
 The directed coupling panel is one add_panel() call along the bottom.
+The attention panel sits under it and is off until it is switched on.
 """
 
 from __future__ import annotations
@@ -106,7 +107,7 @@ def band_power_trace(times, values, low_hz=8.0, high_hz=12.0):
 class Monitor:
     """Qt window. Constructing it needs a display, or the offscreen platform."""
 
-    def __init__(self, feed, coupling=None):
+    def __init__(self, feed, coupling=None, history=None):
         import pyqtgraph as pg
         from PySide6 import QtCore
         from PySide6 import QtWidgets
@@ -118,7 +119,7 @@ class Monitor:
         self._QtWidgets = QtWidgets
         self.window = QtWidgets.QMainWindow()
         self.window.setWindowTitle("Sniff sync")
-        self.window.resize(1280, 980)
+        self.window.resize(1280, 1100)
         central = QtWidgets.QWidget()
         from PySide6 import QtGui
 
@@ -138,7 +139,7 @@ class Monitor:
         self._right_layout = QtWidgets.QVBoxLayout()
         body.addLayout(self._left_layout, 1)
         body.addLayout(self._right_layout, 1)
-        self._bottom_layout = QtWidgets.QHBoxLayout()
+        self._bottom_layout = QtWidgets.QVBoxLayout()
         outer.addLayout(self._bottom_layout, 2)
         self._panels = {}
 
@@ -200,6 +201,14 @@ class Monitor:
 
         self.coupling_panel = make_coupling_panel(coupling)
         self.add_panel("coupling", self.coupling_panel, column="bottom")
+        self.history = history if history is not None else getattr(coupling, "history", None)
+        from sniff_sync.attention_panel import make_attention_panel
+
+        self.attention_panel = make_attention_panel(
+            history=self.history,
+            session_directory=getattr(coupling, "session_directory", None),
+        )
+        self.add_panel("attention", self.attention_panel, column="bottom")
 
         self._lines = []
         self._seen = set()
@@ -266,6 +275,7 @@ class Monitor:
             % (count, "" if count == 1 else "s")
         )
         self.coupling_panel.refresh_display()
+        self.attention_panel.refresh_display()
 
     def _draw_breath(self, samples) -> None:
         state = breath_state([pressure for _unix, pressure in samples])

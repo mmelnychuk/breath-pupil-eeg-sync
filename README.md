@@ -186,6 +186,19 @@ The control row has three settings, and each one takes effect on the next score:
 
 Significance tests are not shown. The fading used for a weak score is also where a later test can fade a link it calls non-significant, without changing the layout.
 
+## Attention
+
+The analytics strip under the coupling panel has a **Predict attention** switch. It is off until you turn it on. After 30 seconds it draws a level from 0 (a lapse) to 1 (on task), coloured by low, middle and high thirds. The low and high thirds are the confident extremes. The middle third is the unreliable zone. **Load recording** scores a saved session. The weights shipped with the package were trained on simulated data, and the panel says so.
+
+PyTorch is optional. The rest of this suite runs without it.
+
+```bash
+pip install -e '.[attention]'
+python -m sniff_sync.attention predict recordings/P01
+```
+
+What the network reads, how to retrain it on a labelled recording, and why the simulator is not a person, are in [docs/attention.md](docs/attention.md).
+
 ## Simulated session
 
 No sensor, no glasses, no headset:
