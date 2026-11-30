@@ -9,7 +9,8 @@ panel can hide individual channels and can show raw sensor values or
 Times on the pupil and EEG panels are Unix seconds. Trigger markers are
 drawn on the polar plot and as vertical lines on the time panels.
 
-The directed coupling panel is one add_panel() call along the bottom.
+The directed coupling panel and the attention panel sit in the analytics
+row along the bottom. Each is one add_panel() call.
 """
 
 from __future__ import annotations
@@ -23,12 +24,12 @@ from sniff_sync.eeg_channels import EPOC_CHANNELS
 _EEG_STEP = 80.0
 
 
-def open_monitor(feed, coupling=None):
+def open_monitor(feed, coupling=None, history=None):
     """Open the window and block until it is closed."""
     from PySide6 import QtWidgets
 
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
-    window = Monitor(feed, coupling=coupling)
+    window = Monitor(feed, coupling=coupling, history=history)
     window.show()
     app.exec()
     return window
@@ -106,19 +107,20 @@ def band_power_trace(times, values, low_hz=8.0, high_hz=12.0):
 class Monitor:
     """Qt window. Constructing it needs a display, or the offscreen platform."""
 
-    def __init__(self, feed, coupling=None):
+    def __init__(self, feed, coupling=None, history=None):
         import pyqtgraph as pg
         from PySide6 import QtCore
         from PySide6 import QtWidgets
 
         self.feed = feed
         self.coupling = coupling
+        self.history = history
         pg.setConfigOptions(background="#16180f", foreground="#e6e2d4", antialias=False)
         self._pg = pg
         self._QtWidgets = QtWidgets
         self.window = QtWidgets.QMainWindow()
         self.window.setWindowTitle("Sniff sync")
-        self.window.resize(1280, 980)
+        self.window.resize(1280, 1180)
         central = QtWidgets.QWidget()
         from PySide6 import QtGui
 
@@ -133,14 +135,18 @@ class Monitor:
         outer.addWidget(self.status)
 
         body = QtWidgets.QHBoxLayout()
-        outer.addLayout(body, 3)
+        outer.addLayout(body, 2)
         self._left_layout = QtWidgets.QVBoxLayout()
         self._right_layout = QtWidgets.QVBoxLayout()
         body.addLayout(self._left_layout, 1)
         body.addLayout(self._right_layout, 1)
-        self._bottom_layout = QtWidgets.QHBoxLayout()
-        outer.addLayout(self._bottom_layout, 2)
+        self._bottom_layout = QtWidgets.QVBoxLayout()
+        outer.addLayout(self._bottom_layout, 3)
         self._panels = {}
+        analytics = QtWidgets.QLabel("Analytics")
+        analytics.setStyleSheet("color: #f4f0e4; font-size: 16px; font-weight: 600; padding: 4px 8px 0 8px;")
+        self._bottom_layout.addWidget(analytics)
+        self.analytics_heading = analytics
 
         self.polar_plot = pg.PlotWidget(title="Respiratory phase and nasal pressure")
         self.polar_plot.setAspectLocked(True)
@@ -200,6 +206,10 @@ class Monitor:
 
         self.coupling_panel = make_coupling_panel(coupling)
         self.add_panel("coupling", self.coupling_panel, column="bottom")
+        from sniff_sync.attention.panel import make_attention_panel
+
+        self.attention_panel = make_attention_panel(history)
+        self.add_panel("attention", self.attention_panel, column="bottom")
 
         self._lines = []
         self._seen = set()
@@ -266,6 +276,7 @@ class Monitor:
             % (count, "" if count == 1 else "s")
         )
         self.coupling_panel.refresh_display()
+        self.attention_panel.refresh_display()
 
     def _draw_breath(self, samples) -> None:
         state = breath_state([pressure for _unix, pressure in samples])
