@@ -24,10 +24,17 @@ analysis = [
     "scipy>=1.9",
     "matplotlib>=3.5",
 ]
+attention = [
+    "torch>=2.2",
+]
 
 [project.scripts]
 sniff-sync = "sniff_sync.__main__:main"
 sniff-sync-check = "sniff_sync.check:main"
+sniff-sync-attention = "sniff_sync.attention.__main__:main"
+
+[tool.setuptools.package-data]
+"sniff_sync.attention" = ["weights/*.pt"]
 
 [tool.setuptools.packages.find]
 include = ["sniff_sync*"]

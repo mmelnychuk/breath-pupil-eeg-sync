@@ -186,6 +186,46 @@ The control row has three settings, and each one takes effect on the next score:
 
 Significance tests are not shown. The fading used for a weak score is also where a later test can fade a link it calls non-significant, without changing the layout.
 
+## What the analysis tools do
+
+Three tools read the same breathing, pupil, and electroencephalography streams.
+
+**Nearest-neighbour coupling, after a session.** `python -m sniff_sync.nlid recordings/P01` asks how far one signal's recent pattern predicts another's. A conditional form of the same index asks whether a link between breathing and an electroencephalography measure is only the route that passes through pupil diameter. The measures are written out in [docs/nonlinear_interdependence.md](docs/nonlinear_interdependence.md). How well they do on simulated data from the 2018 coupled-oscillator model, including where they miss a link and where they invent one, is in [docs/nlid-performance-report.md](docs/nlid-performance-report.md).
+
+**Live coupling, during a session.** This is the real-time checkpoint work merged in pull request 4. The hub keeps a rolling window longer than the plot, aligns breathing, pupil diameter, and the electroencephalography envelopes on one 10 hertz grid with short linear-phase filters, and scores the six directed links about once a second in a separate process so the plot does not stall. The Directed coupling panel, described above, draws those scores and is labelled approximate. After the session, `python -m sniff_sync.reference recordings/P01` recomputes the same windows with forward-and-backward filters, and `python -m sniff_sync.compare recordings/P01` reports the correlation, the typical difference, and how often the dominant direction matches.
+
+**Attention prediction.** A small network reads 30 seconds of breathing, pupil diameter, and the delta and alpha envelopes, and predicts a hidden attention level from 0 (a lapse) to 1 (on task). The weights shipped with the suite were trained on simulated sessions, not on a real recording. The panel says so. Details, the thirds classification, and how to retrain are below and in [docs/attention.md](docs/attention.md).
+
+## Attention prediction
+
+The network is a convolutional front end followed by a gated recurrent unit. Each 30-second window is linearly detrended, and the sine and cosine of each channel's phase are added, giving 12 channels. The prediction is the attention level at the last sample of the window. One prediction is produced per second once 30 seconds are available. The window does not use samples from later in the session.
+
+PyTorch is not required for recording or for the coupling tools. Install it when you want this panel or the training command:
+
+```bash
+pip install -e '.[attention]'
+```
+
+In the live view, the analytics row under the traces has an Attention panel. Turn on **Predict attention**. The trace is coloured in thirds of the predicted values. Blue is the low third and gold is the high third; those two are the confident extremes. Grey is the middle third, which is the unreliable zone. A dashed line marks the median. On a recording the thirds and the median use the whole session. Live, each new point is classed only from the predictions so far.
+
+**Open recording** scores a finished session (`breathing.csv`, `eeg.csv`, and `pupil_diameter.csv` or a Pupil Capture `pupil_positions.csv`). If that session has `attention.csv`, the panel also reports four accuracies: the median split, the three-way thirds, the extreme thirds only, and the cases where both the prediction and the truth fall in an extreme third. On the simulated held-out sessions those were about 79, 67, 90, and 95 percent. **Use live stream** returns to the hub. **Load weights** selects a checkpoint you trained yourself.
+
+The same score from the command line:
+
+```bash
+python -m sniff_sync.attention predict recordings/P01
+```
+
+That writes `attention_prediction.csv` in the session directory. To retrain on your own labels, add `attention.csv` with columns `unix_time` and `attention` (0 is a lapse, 1 is on task) and run:
+
+```bash
+python -m sniff_sync.attention train --recordings recordings/P01 recordings/P02 --output recordings/attention_real.pt
+```
+
+Training on the simulator, which is how the shipped weights were produced, is `--simulated`. The full description of the inputs, the scaling, the phase-noise caveat, and the label file is in [docs/attention.md](docs/attention.md).
+
+The caveat, in short: in the simulator, attention does not change the size of the traces. It scales how tightly the oscillators lock, and it also scales the phase noise, so the network can track the label by noticing how rough a window is. That route may not exist in a real recording. Performance on real data is unknown until the model is retrained on labelled recordings.
+
 ## Simulated session
 
 No sensor, no glasses, no headset:
@@ -207,6 +247,8 @@ Tests, also with no hardware:
 pip install -e '.[analysis]'
 python -m unittest discover -s tests
 ```
+
+The attention-model tests are part of that run. They are skipped unless PyTorch is installed as well (`pip install -e '.[attention]'`). The rest of the suite does not need it.
 
 ## Offline coupling analysis
 
