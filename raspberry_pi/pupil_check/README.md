@@ -1,18 +1,18 @@
-# Pupil detection check on 64-bit ARM Linux
+# Pupil Labs pupil detection, recompiled for Raspberry Pi and tested
+
+We recompiled Pupil Labs' open-source pupil detection software for 64-bit ARM, the processor type used in the Raspberry Pi 5, with no changes to its source code. We then ran it on 800 frames of a real eye recording and compared it with the same software on an ordinary x86 computer. Both found the pupil with confidence above 0.6 in 96.6% of frames, and the two-dimensional pupil diameters were identical.
 
 ![Chart comparing x86 and emulated 64-bit ARM pupil detection.](pupil-arm-check.png)
 
-The chart compares x86 and emulated 64-bit ARM on a real Pupil Labs eye recording.
-
-This folder records a feasibility check for a belt-worn Raspberry Pi 5. The check asks whether the open-source pupil detection software from Pupil Labs can be built and run on 64-bit ARM Linux. ARM stands for Advanced RISC Machines, where RISC means reduced instruction set computer. It does not test a real Raspberry Pi.
+This is a feasibility check: the ARM version ran under emulation, not on a real Raspberry Pi. Real Raspberry Pi speed, live camera capture, dropped frames, power, heat and synchronisation are still untested. The notes, scripts and the 800-frame clip are in this folder.
 
 ## Environment
 
-The box itself is an x86_64 computer running Debian 13. The ARM environment is Debian 12 (Bookworm), created with debootstrap and run through Quick Emulator (QEMU) user-mode emulation. Raspberry Pi operating system is also based on Debian, but this environment is not Raspberry Pi operating system itself.
+The host computer was an x86_64 machine running Debian 13. The ARM environment is Debian 12 (Bookworm), created with debootstrap and run through Quick Emulator (QEMU) user-mode emulation. Raspberry Pi operating system is also based on Debian, but this environment is not Raspberry Pi operating system itself.
 
 Both architectures used Python 3.11: Python 3.11.2 on ARM and Python 3.11.18 on x86. Newer Python versions were not tested.
 
-To set up emulation, the box needed the qemu-user-static and debootstrap packages. The binary format registration filesystem was initially not mounted. Mounting it and registering the static QEMU emulator solved that problem. The first bootstrap attempt failed before that registration.
+To set up emulation, the host needed the qemu-user-static and debootstrap packages. The binary format registration filesystem was initially not mounted. Mounting it and registering the static QEMU emulator solved that problem. The first bootstrap attempt failed before that registration.
 
 ## Published installation packages
 
