@@ -331,3 +331,11 @@ Do these in order on the computer that has the sensors. The headset must be an o
    The comparison writes `coupling_comparison.csv` and `coupling_comparison.png` in the session folder. Read the correlation, the median absolute difference, and the fraction of windows whose dominant direction matches.
 
 8. Confirm the 0.51 microvolt scale on this headset before you report electroencephalography in microvolts. The saved channel values are already the 14-bit levels multiplied by 0.5151515151, which is the conversion in the vendored decoder. The library's notes call one step about 0.51 microvolts. That number has not been checked on this headset. Compare a known input, or Emotiv's own viewer, against the values in `eeg.csv`, and only then treat the file as microvolts.
+
+## Raspberry Pi pupil detection check
+
+The folder [raspberry_pi/pupil_check](raspberry_pi/pupil_check/) records a feasibility check of Pupil Labs pupil detection on emulated 64-bit ARM Linux. ARM stands for Advanced RISC Machines, where RISC means reduced instruction set computer. This is a feasibility check under emulation. Real Raspberry Pi speed, live camera capture, dropped frames, power, heat and synchronisation are untested.
+
+![Chart comparing x86 and emulated 64-bit ARM pupil detection.](raspberry_pi/pupil_check/pupil-arm-check.png)
+
+The chart compares x86 and emulated 64-bit ARM on a real Pupil Labs eye recording. The notes, scripts and the 800-frame clip used in that check are in the same folder.

@@ -1,0 +1,8 @@
+This folder holds a short clip cut from a real eye recording published by Pupil Labs.
+
+The recording is from Bernhard Petersch and Kai Dierkes of Pupil Labs. It accompanies their paper "Gaze-angle dependency of pupil-size measurements in head-mounted eye tracking".
+
+Source repository: https://github.com/pupil-labs/petersch_dierkes_brm_2021_data_materials
+Source file: data/subject_01-B1/001/eye0.mp4
+
+The source repository does not state a licence for the data. Any licence on this repository does not cover the clip or the images made from it.

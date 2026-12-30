@@ -1,0 +1,16 @@
+# Downloaded or generated files from the Raspberry Pi pupil detection check.
+# The committed clip, timestamps, calibration, chart and notes stay tracked.
+sources/
+wheels/
+.venv-*/
+.arm64-root/
+logs/
+results/
+.work-*/
+patches/
+pypi-wheels.json
+pypi-uvc-wheels.json
+sample/research/original-eye0.mp4
+sample/research/eye0-first800-frames.npz
+sample/pi-eye-ref.mp4
+sample/pl-recover-recording-LICENSE
