@@ -1,0 +1,6 @@
+pupil-detectors https://github.com/pupil-labs/pupil-detectors.git cd297a0bca5a8dd7ca306f7dee1c50dcc667f1b8
+pye3d-detector https://github.com/pupil-labs/pye3d-detector.git eb50e384ce131e2a27e0de058c25fa16254c63ed
+pyuvc https://github.com/pupil-labs/pyuvc.git 7a018b3acd9e7ae1eeba25fd88a5e6df2da9a532
+  submodule  ebfec61f0a283a7b2b4844b59b9029c9b9e1563d libusb-source (heads/master)
+  submodule  e6d310a410624fa0aab5ab862c0a3fa56bd32fd3 libuvc-source (e6d310a)
+libuvc https://github.com/pupil-labs/libuvc.git 3ed7c6cc43ad7f12ea0b03f7d081eb1176b0ea8a
