@@ -339,3 +339,7 @@ We recompiled Pupil Labs' open-source pupil detection software for 64-bit ARM, t
 ![Chart comparing x86 and emulated 64-bit ARM pupil detection.](raspberry_pi/pupil_check/pupil-arm-check.png)
 
 This is a feasibility check: the ARM version ran under emulation, not on a real Raspberry Pi. Real Raspberry Pi speed, live camera capture, dropped frames, power, heat and synchronisation are still untested. The notes, scripts and the 800-frame clip are in the folder [raspberry_pi/pupil_check](raspberry_pi/pupil_check/).
+
+## Raspberry Pi recorder, stage 1
+
+A small standalone recorder for simulated breathing, electroencephalography, and gyroscope samples is in [raspberry_pi/recorder](raspberry_pi/recorder/). Stage 1 does not read real sensors.
